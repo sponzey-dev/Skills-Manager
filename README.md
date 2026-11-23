@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://marketplace.visualstudio.com/items?itemName=Sponzey.sponzey-skills-manager"><img src="https://img.shields.io/visual-studio-marketplace/v/Sponzey.sponzey-skills-manager?style=flat-square&label=VS%20Code%20Marketplace" alt="VS Code Marketplace version"></a>
-  <a href="https://github.com/sponzey-lab/Skills-Manager"><img src="https://img.shields.io/github/stars/sponzey-lab/Skills-Manager?style=flat-square" alt="GitHub stars"></a>
+  <a href="https://github.com/sponzey-dev/Skills-Manager"><img src="https://img.shields.io/github/stars/sponzey-dev/Skills-Manager?style=flat-square" alt="GitHub stars"></a>
   <img src="https://img.shields.io/badge/license-GPL--2.0-6e7781?style=flat-square" alt="GPL-2.0 license">
 </p>
 
@@ -82,6 +82,7 @@ Main Repository
 
 ## 0.2.x release highlights
 
+- In local VS Code, right-click a skill in **Global Skills** and select **Codex용 호출문 복사** to copy a prompt for its installed `SKILL.md`. Paste it into a Codex chat to use that installation.
 - Global Skills now combines matching installations into one row and shows an icon for each AI client.
 - Managed global skills can be installed automatically when a compatible target is registered later.
 - The three skill lists now use the same flat, aligned layout.
@@ -195,7 +196,7 @@ npm run release:gate
 
 Run `scripts/run-vscode-extension-host.sh` to open an Extension Development Host. The [Release VSIX workflow](.github/workflows/release-vsix.yml) checks tagged builds, publishes the extension to the Marketplace, and adds the VSIX to a GitHub Release.
 
-Bug reports and contributions are welcome in the [GitHub repository](https://github.com/sponzey-lab/Skills-Manager) and [issue tracker](https://github.com/sponzey-lab/Skills-Manager/issues).
+Bug reports and contributions are welcome in the [GitHub repository](https://github.com/sponzey-dev/Skills-Manager) and [issue tracker](https://github.com/sponzey-dev/Skills-Manager/issues).
 
 Detailed product requirements are in [PROJECT.md](PROJECT.md), engineering rules are in [AGENTS.md](AGENTS.md), and host-level acceptance checks are in the [release smoke checklist](docs/release-smoke.md). Feature implementation, automated checks, and actual Extension Host verification are separate kinds of evidence; one does not stand in for the others.
 

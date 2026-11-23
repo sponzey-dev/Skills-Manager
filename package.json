@@ -1,7 +1,7 @@
 {
   "name": "sponzey-skills-manager",
   "displayName": "Sponzey Skills Manager",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "publisher": "Sponzey",
   "private": true,
   "type": "module",
@@ -9,11 +9,11 @@
   "license": "GPL-2.0-only",
   "repository": {
     "type": "git",
-    "url": "https://github.com/sponzey-lab/Skills-Manager.git"
+    "url": "https://github.com/sponzey-dev/Skills-Manager.git"
   },
-  "homepage": "https://github.com/sponzey-lab/Skills-Manager#readme",
+  "homepage": "https://github.com/sponzey-dev/Skills-Manager#readme",
   "bugs": {
-    "url": "https://github.com/sponzey-lab/Skills-Manager/issues"
+    "url": "https://github.com/sponzey-dev/Skills-Manager/issues"
   },
   "categories": [
     "Other"

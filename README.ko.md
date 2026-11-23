@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://marketplace.visualstudio.com/items?itemName=Sponzey.sponzey-skills-manager"><img src="https://img.shields.io/visual-studio-marketplace/v/Sponzey.sponzey-skills-manager?style=flat-square&label=VS%20Code%20Marketplace" alt="VS Code Marketplace 버전"></a>
-  <a href="https://github.com/sponzey-lab/Skills-Manager"><img src="https://img.shields.io/github/stars/sponzey-lab/Skills-Manager?style=flat-square" alt="GitHub stars"></a>
+  <a href="https://github.com/sponzey-dev/Skills-Manager"><img src="https://img.shields.io/github/stars/sponzey-dev/Skills-Manager?style=flat-square" alt="GitHub stars"></a>
   <img src="https://img.shields.io/badge/license-GPL--2.0-6e7781?style=flat-square" alt="GPL-2.0 라이선스">
 </p>
 
@@ -82,6 +82,7 @@ Main Repository
 
 ## 0.2.x 주요 변경 사항
 
+- 로컬 VS Code의 **Global Skills**에서 스킬을 우클릭하고 **Codex용 호출문 복사**를 선택하세요. Codex 대화에 붙여 넣으면 선택한 설치본의 `SKILL.md`로 작업할 수 있습니다.
 - Global Skills에서 같은 스킬을 한 줄로 묶고, 설치된 AI 클라이언트를 아이콘으로 표시합니다.
 - 관리 중인 전역 스킬은 나중에 등록된 호환 대상에도 자동으로 설치할 수 있습니다.
 - Main Repository, Global Skills, Project Skills의 목록을 같은 방식으로 정렬했습니다.
@@ -195,7 +196,7 @@ npm run release:gate
 
 `scripts/run-vscode-extension-host.sh`를 실행하면 Extension Development Host가 열립니다. [Release VSIX 워크플로](.github/workflows/release-vsix.yml)는 태그 빌드를 검사하고 Marketplace에 확장을 배포한 뒤 VSIX를 GitHub Release에 추가합니다.
 
-버그 제보와 기여는 [GitHub 저장소](https://github.com/sponzey-lab/Skills-Manager) 또는 [이슈 트래커](https://github.com/sponzey-lab/Skills-Manager/issues)에서 받습니다.
+버그 제보와 기여는 [GitHub 저장소](https://github.com/sponzey-dev/Skills-Manager) 또는 [이슈 트래커](https://github.com/sponzey-dev/Skills-Manager/issues)에서 받습니다.
 
 세부 제품 요구사항은 [PROJECT.md](PROJECT.md), 개발 규칙은 [AGENTS.md](AGENTS.md), 실제 호스트에서 확인할 항목은 [릴리스 스모크 체크리스트](docs/release-smoke.md)에서 관리합니다. 기능 구현, 자동 검사 통과, 실제 Extension Host 검증은 서로 다른 근거이며 하나로 나머지를 대신하지 않습니다.
 
