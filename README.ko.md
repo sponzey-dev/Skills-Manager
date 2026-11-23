@@ -16,7 +16,36 @@
   <img src="https://img.shields.io/badge/license-GPL--2.0-6e7781?style=flat-square" alt="GPL-2.0 라이선스">
 </p>
 
-스킬 파일을 Codex, Claude Code, 프로젝트마다 따로 복사하다 보면 어떤 것이 원본인지 헷갈리기 쉽습니다. 이 확장은 원본을 한 저장소에 모으고, 각 스킬이 어디에 설치되어 있는지 보여줍니다.
+Sponzey Skills Manager는 Agent Skill 원본을 로컬 저장소에 모으고, 여러 AI 클라이언트와 프로젝트에 설치된 스킬을 관리하는 VS Code 확장입니다. 관리 단위는 목록에 표시되는 이름이나 프롬프트 한 줄이 아니라 `SKILL.md`와 관련 파일을 포함한 스킬 폴더입니다.
+
+스킬을 Codex, Claude Code, 프로젝트 폴더마다 복사하다 보면 내용이 서로 달라집니다. 어느 원본을 고쳐야 하는지, 변경이 어디에 반영되는지, 외부에서 받은 스킬이 AI에게 어떤 행동을 요구하는지 파악하기도 어려워집니다.
+
+## 프로젝트 목표와 방향
+
+AI 도구와 프로젝트가 달라져도 사용자가 스킬의 원본, 설치 상태, 변경과 위험을 이해하고 직접 통제할 수 있게 하는 것이 목표입니다.
+
+여러 AI 도구나 프로젝트에서 스킬을 사용하는 개발자, 공통 스킬 파일을 관리하는 팀을 대상으로 합니다. 다음 세 가지를 우선합니다.
+
+- **원본과 설치본을 구분합니다.** 원본은 로컬 라이브러리에서 관리하고 대상별 복사본과 링크를 식별합니다. 저장했다는 이유만으로 스킬을 활성화하지 않습니다.
+- **변경은 사용자가 판단합니다.** 설치 방식과 동기화 상태를 보여주고 대상에서 수정한 내용을 존중합니다. 설치 해제와 원본 삭제를 구분합니다.
+- **위험과 실패를 숨기지 않습니다.** 분석 결과와 확인하지 못한 범위를 설명하고, 저장한 원본을 검증한 뒤 성공을 알립니다. 복구가 끝나지 않았다면 그 상태를 드러냅니다.
+
+스킬이 많아져도 이 관계를 분명하게 유지하는 것이 장기적인 방향입니다. 연동 대상을 늘리는 일도 원본·설치 대상·변경에 대한 사용자의 통제권을 지키는 범위에서 진행합니다.
+
+### 목표 달성을 판단하는 기준
+
+- 사용자가 스킬 원본과 관리 중인 설치본을 찾고, 복사본의 변경이나 끊어진 링크를 구분할 수 있습니다.
+- 설치된 스킬을 제거해도 원본이 남고, 대상을 백업해도 대상 내용은 바뀌지 않습니다.
+- 수정된 관리 복사본은 확인 없이 교체하지 않습니다. 저장에 실패한 스킬을 성공으로 알린 뒤 목록에서 사라지게 하지 않습니다.
+- 처음 보는 스킬을 로컬에서 검사하고, 확인된 문제·가능성 있는 문제·검사하지 못한 내용을 구분할 수 있습니다.
+
+## 제품 범위
+
+현재 제품은 로컬 파일을 기반으로 동작하는 데스크톱 VS Code 확장입니다. 원본 스킬, 전역·작업 공간 대상, 진단과 백업 흐름을 관리합니다. 구현된 기능은 아래에, 릴리스 변경 사항은 **0.2.x 주요 변경 사항**에 정리했습니다.
+
+에이전트 런타임, 스킬 실행 엔진, 원격 마켓플레이스를 만드는 프로젝트는 아닙니다. 파일과 설치 상태를 관리하며, AI 클라이언트가 스킬을 읽거나 따르는 방식까지 제어하지는 않습니다. 스킬의 실행 안전성을 보증하는 도구도 아닙니다.
+
+[PROJECT.md](PROJECT.md)의 고급 Git 작업, 원격 registry, LLM·sandbox 기반 분석, 팀 정책은 향후 확장 방향입니다. 현재 제공 기능이나 확정된 출시 범위와는 구분합니다. 팀이 공통 스킬 파일을 사용한다는 것이 계정·권한 서버나 클라우드 동기화 서비스가 내장됐다는 뜻은 아닙니다.
 
 ## 주요 기능
 
@@ -118,7 +147,7 @@ Codex와 Claude Code는 기본으로 활성화됩니다.
 | Codex | `~/.agents/skills` | `<workspace>/.agents/skills` |
 | Claude Code | `~/.claude/skills` | `<workspace>/.claude/skills` |
 
-전역 및 프로젝트 대상을 더 등록할 수 있습니다. OpenAI/Codex, Claude, Gemini, GitHub Copilot, Cursor, Perplexity, Mistral, DeepSeek, Meta AI, Hugging Face, Ollama 아이콘을 제공하며, 그 밖의 클라이언트에는 공통 아이콘을 사용합니다. 자세한 출처는 [AI 아이콘 출처](media/AI_ICON_SOURCES.md)에 정리되어 있습니다.
+전역 및 프로젝트 대상을 더 등록할 수 있습니다. OpenAI/Codex, Claude, Gemini, GitHub Copilot, Cursor, Perplexity, Mistral, DeepSeek, Meta AI, Hugging Face, Ollama 아이콘을 제공하며, 그 밖의 클라이언트에는 공통 아이콘을 사용합니다. 아이콘은 등록된 클라이언트를 식별하는 표시이며, 전용 연동이나 스킬 형식의 호환성을 보장하지는 않습니다. 자세한 출처는 [AI 아이콘 출처](media/AI_ICON_SOURCES.md)에 정리되어 있습니다.
 
 ## 설정
 
@@ -142,6 +171,18 @@ Codex와 Claude Code는 기본으로 활성화됩니다.
 - **폴더를 읽거나 쓸 수 없음:** 로컬 파일 권한(permission)을 고친 뒤 **Sponzey Skills: Refresh Skills**를 실행합니다.
 - **파일 변경이 목록에 나타나지 않음:** 파일 감시기(watcher)를 사용할 수 없는 환경일 수 있습니다. **Sponzey Skills: Refresh Skills**를 직접 실행합니다.
 
+## 기술 구성
+
+| 기술 | 현재 역할 |
+| --- | --- |
+| JavaScript, ES modules | 확장 실행과 스킬 관리 로직 |
+| VS Code Extension API | 명령, 트리 뷰, Global Skills 웹뷰, 설정과 파일 감시 |
+| Node.js 파일시스템 API | 로컬 원본, 복사본, 심볼릭 링크, 메타데이터, 백업과 범위를 제한한 텍스트 분석 |
+| Git CLI | 저장소 URL에서 가져오기와 로컬 Git 저장소 상태 확인 |
+| Node.js 테스트 러너, GitHub Actions | 자동 검사와 태그 기반 VSIX 릴리스 흐름 |
+
+도메인 규칙과 애플리케이션 유스케이스를 파일시스템·VS Code 어댑터와 분리합니다. 구현의 진입점과 책임은 [소스 지도](src/source.md)에서 확인할 수 있습니다.
+
 ## 개발
 
 VS Code 1.95 이상과 Node.js 22 이상이 필요합니다.
@@ -155,6 +196,8 @@ npm run release:gate
 `scripts/run-vscode-extension-host.sh`를 실행하면 Extension Development Host가 열립니다. [Release VSIX 워크플로](.github/workflows/release-vsix.yml)는 태그 빌드를 검사하고 Marketplace에 확장을 배포한 뒤 VSIX를 GitHub Release에 추가합니다.
 
 버그 제보와 기여는 [GitHub 저장소](https://github.com/sponzey-lab/Skills-Manager) 또는 [이슈 트래커](https://github.com/sponzey-lab/Skills-Manager/issues)에서 받습니다.
+
+세부 제품 요구사항은 [PROJECT.md](PROJECT.md), 개발 규칙은 [AGENTS.md](AGENTS.md), 실제 호스트에서 확인할 항목은 [릴리스 스모크 체크리스트](docs/release-smoke.md)에서 관리합니다. 기능 구현, 자동 검사 통과, 실제 Extension Host 검증은 서로 다른 근거이며 하나로 나머지를 대신하지 않습니다.
 
 ## 라이선스
 

@@ -16,7 +16,36 @@
   <img src="https://img.shields.io/badge/license-GPL--2.0-6e7781?style=flat-square" alt="GPL-2.0 license">
 </p>
 
-Skill files are easy to duplicate across Codex, Claude Code, and individual projects. This extension keeps the originals in one repository and shows where each skill is installed.
+Sponzey Skills Manager is a VS Code extension for keeping Agent Skills in a local source library and managing their installations across AI clients and projects. A skill includes its `SKILL.md` and supporting files, not just a prompt or a name in a list.
+
+When skills are copied between Codex, Claude Code, and project folders, the copies can drift apart. It becomes hard to tell which source to edit, where a change will take effect, or what an unfamiliar skill might ask an agent to do.
+
+## Purpose and direction
+
+The goal is to keep skill sources, installations, changes, and risks understandable and under the user's control as AI clients and projects change.
+
+The extension is for developers who use skills in more than one AI tool or project, including teams that maintain common skill files. Its priorities are:
+
+- **Keep sources and installations distinct.** Maintain a local source library and identify the copies or links installed for each target. Storing a skill must not activate it implicitly.
+- **Make changes deliberate.** Show installation mode and sync state, respect target-side edits, and distinguish removing an installation from deleting its source.
+- **Make risk and failure visible.** Explain analysis findings and coverage limits, verify saved sources before reporting success, and report incomplete recovery rather than hiding it.
+
+As the library grows, these relationships should remain clear. More integrations are useful only if they preserve the same control over sources, targets, and changes.
+
+### What success looks like
+
+- A developer can find a skill's source, identify its managed installations, and tell whether a copy has changed or a link is broken.
+- Removing an applied skill leaves its source intact; backing up a target leaves that target unchanged.
+- A modified managed copy is not replaced without confirmation. A failed save is reported as a failure, not as a successful import that later disappears from the list.
+- An unfamiliar skill can be inspected locally, with confirmed findings, possible issues, and unexamined content kept distinct.
+
+## Product scope
+
+The current product is a desktop VS Code extension backed by local files. It manages source skills, global and workspace targets, diagnostics, and backup workflows. The implemented functionality is listed below; release changes are summarized under **0.2.x release highlights**.
+
+It is not an agent runtime, a skill execution engine, or a hosted marketplace. It manages files and installation state; it does not control how an AI client loads or follows a skill, and it cannot guarantee that a skill is safe to execute.
+
+[PROJECT.md](PROJECT.md) describes possible extensions such as richer Git workflows, remote registries, LLM or sandbox-based analysis, and team policies. These are future directions, not a committed release scope or features provided by the current version. Team use of shared skill files does not imply a built-in account, permissions, or cloud-sync service.
 
 ## Features
 
@@ -118,7 +147,7 @@ Codex and Claude Code are enabled by default.
 | Codex | `~/.agents/skills` | `<workspace>/.agents/skills` |
 | Claude Code | `~/.claude/skills` | `<workspace>/.claude/skills` |
 
-You can add more global and project targets. Icons are included for OpenAI/Codex, Claude, Gemini, GitHub Copilot, Cursor, Perplexity, Mistral, DeepSeek, Meta AI, Hugging Face, and Ollama. Other clients use the generic icon. See [AI icon sources](media/AI_ICON_SOURCES.md) for attribution.
+You can add more global and project targets. Icons are included for OpenAI/Codex, Claude, Gemini, GitHub Copilot, Cursor, Perplexity, Mistral, DeepSeek, Meta AI, Hugging Face, and Ollama. Other clients use the generic icon. An icon identifies a configured client; it does not imply a dedicated integration or guarantee format compatibility. See [AI icon sources](media/AI_ICON_SOURCES.md) for attribution.
 
 ## Settings
 
@@ -142,6 +171,18 @@ You can add more global and project targets. Icons are included for OpenAI/Codex
 - **A folder cannot be read or written:** fix its local permission and run **Sponzey Skills: Refresh Skills**.
 - **A filesystem change is not shown:** the watcher may be unavailable. Run **Sponzey Skills: Refresh Skills** manually.
 
+## Technical foundation
+
+| Technology | Current role |
+| --- | --- |
+| JavaScript, ES modules | Extension runtime and skill-management logic |
+| VS Code Extension API | Commands, tree views, the Global Skills webview, settings, and file watchers |
+| Node.js filesystem APIs | Local sources, copies, symlinks, metadata, backups, and bounded text analysis |
+| Git CLI | Repository URL imports and local Git repository status |
+| Node.js test runner and GitHub Actions | Automated checks and tag-based VSIX release workflows |
+
+Domain rules and application use cases are separate from filesystem and VS Code adapters. The [source index](src/source.md) describes the implementation's entry points and responsibilities.
+
 ## Development
 
 Requires VS Code 1.95 or later and Node.js 22 or later.
@@ -155,6 +196,8 @@ npm run release:gate
 Run `scripts/run-vscode-extension-host.sh` to open an Extension Development Host. The [Release VSIX workflow](.github/workflows/release-vsix.yml) checks tagged builds, publishes the extension to the Marketplace, and adds the VSIX to a GitHub Release.
 
 Bug reports and contributions are welcome in the [GitHub repository](https://github.com/sponzey-lab/Skills-Manager) and [issue tracker](https://github.com/sponzey-lab/Skills-Manager/issues).
+
+Detailed product requirements are in [PROJECT.md](PROJECT.md), engineering rules are in [AGENTS.md](AGENTS.md), and host-level acceptance checks are in the [release smoke checklist](docs/release-smoke.md). Feature implementation, automated checks, and actual Extension Host verification are separate kinds of evidence; one does not stand in for the others.
 
 ## License
 

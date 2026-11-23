@@ -1,3 +1,4 @@
+import { readableInstalledManifest } from "./infrastructure/filesystem/readable-installed-manifest.js";
 import { homedir } from "node:os";
 
 import {
@@ -128,6 +129,8 @@ export async function activate(context, runtime = {}) {
   ) {
     treeDataProviders["sponzeySkills.globalSkills"] = createGlobalSkillsWebviewProvider({
       loadReadModel: inputReadModelLoader,
+      readableInstalledManifest,
+      logger: adapters.logger,
       onRemoveEnrollment: (input) => handlersForRegistration["sponzeySkills.removeGlobalSkillEnrollment"](input),
       vscodeApi,
       extensionUri: context?.extensionUri,
