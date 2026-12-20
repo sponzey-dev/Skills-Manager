@@ -82,6 +82,17 @@ Main Repository
 
 ## 0.2.x release highlights
 
+### v0.2.5
+
+- See which copy changed and which clients use links. Hover over a Global Skills row or focus it with the keyboard to compare installations, even in a narrow sidebar.
+- Press **Shift+F10** on a Global Skills row to open its menu. Use the arrow keys to choose an action and **Esc** to return to the row.
+- Main Repository keeps **Refresh**, **Import**, and **Analyze All Skills** in the toolbar. Find URL and archive imports, backups, and repository settings under **…**.
+- Empty views suggest a next step. Diagnostics shows issue counts and readable labels, with the diagnostic code and available recovery guidance in the tooltip.
+
+[Download the v0.2.5 VSIX](https://github.com/sponzey-dev/Skills-Manager/releases/download/v0.2.5/sponzey-skills-manager-0.2.5.vsix)
+
+### Earlier 0.2.x releases
+
 - In local VS Code, right-click a skill in **Global Skills** and select **Codex용 호출문 복사** to copy a prompt for its installed `SKILL.md`. Paste it into a Codex chat to use that installation.
 - Global Skills now combines matching installations into one row and shows an icon for each AI client.
 - Managed global skills can be installed automatically when a compatible target is registered later.
