@@ -32,8 +32,8 @@ test("main repository tree provider loads source skill children", async () => {
   assert.deepEqual(treeItem, {
     id: "source:alpha",
     label: "alpha",
-    description: "applied",
-    tooltip: "/repo/skills/alpha",
+    description: "Applied",
+    tooltip: "alpha · Applied\n/repo/skills/alpha",
     contextValue: "sponzeySkillSource",
     collapsibleState: 0,
     source: {
@@ -262,15 +262,15 @@ test("refreshSponzeyTreeDataProviders updates all provider caches", async () => 
 
   assert.deepEqual(
     diagnostics.map((item) => item.label),
-    ["warning"],
+    ["Warning"],
   );
   assert.deepEqual(
     categories.map((item) => item.label),
-    ["uncategorized"],
+    ["Uncategorized"],
   );
   assert.deepEqual(
     diagnosticItems.map((item) => item.label),
-    ["updated-diagnostic"],
+    ["Updated diagnostic"],
   );
 });
 
@@ -332,9 +332,10 @@ test("diagnostics tree provider preserves action payload and legacy context valu
   });
   assert.deepEqual(provider.getTreeItem(diagnosticItem), {
     id: "diagnostic:warning:quality:missing-description:0",
-    label: "missing-description",
-    description: "alpha · warning",
-    tooltip: "Skill description is missing.",
+    label: "Missing description",
+    description: "alpha",
+    tooltip: "Skill description is missing.\nWarning · missing-description",
+    accessibilityInformation: { label: "Missing description, alpha, Skill description is missing., Warning · missing-description" },
     iconPath: { id: "warning" },
     contextValue: "sponzeyDiagnosticWithSource",
     collapsibleState: 0,
@@ -411,3 +412,19 @@ function sampleReadModel() {
     ],
   };
 }
+
+test("project row describes installation details to keyboard and screen reader users", async () => {
+  const provider = createSkillsTreeDataProvider({
+    viewId: "sponzeySkills.projectSkills",
+    loadReadModel: async () => ({ projectSkills: [{
+      id: "managed:alpha", name: "alpha", kind: "managed",
+      placements: [{ clientType: "codex", targetPath: "/project/skills",
+        appliedSkill: { name: "alpha", kind: "managed-copy", syncStatus: "Source Changed" } }],
+    }] }),
+  });
+  const [element] = await provider.getChildren();
+  const item = provider.getTreeItem(element);
+  assert.match(item.tooltip, /alpha.*\nCodex · Copy · Source changed/);
+  assert.match(item.accessibilityInformation.label, /alpha.*Codex · Copy · Source changed/);
+  assert.equal(item.contextValue, "sponzeyAppliedSkill");
+});

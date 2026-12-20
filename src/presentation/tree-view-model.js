@@ -1,3 +1,5 @@
+import { clientTypeLabel, skillRowSummary } from "./skill-row-summary.js";
+
 export const SPONZEY_TREE_VIEWS = Object.freeze([
   { id: "sponzeySkills.mainRepository", name: "Main Repository" },
   { id: "sponzeySkills.globalSkills", name: "Global Skills" },
@@ -19,16 +21,7 @@ export function mapSkillsReadModelToTreeItems(readModel) {
 
   return [
     section("mainRepositorySkills", "Main Repository", [
-      ...(readModel.mainRepositorySkills ?? []).map((skill) =>
-        item({
-          id: `source:${skill.name}`,
-          label: skill.name,
-          description: sourceDescription(skill),
-          detail: skill.sourcePath,
-          contextValue: "sponzeySkillSource",
-          source: sourceFromSkill(skill),
-        }),
-      ),
+      ...(readModel.mainRepositorySkills ?? []).map(sourceSkillItem),
       ...backupSectionItems(readModel.backups ?? []),
     ]),
     section(
@@ -69,12 +62,14 @@ function flatAppliedSkillItems(groups, options = {}) {
 function aggregateAppliedSkillItem(row, { scope, sourceById } = {}) {
   const placements = row.placements ?? [];
   const source = row.sourceId ? sourceById?.get(row.sourceId) : undefined;
+  const summary = skillRowSummary(row);
   const isGlobalEnrollment = scope === "global" && source !== undefined;
   return item({
     id: `aggregate-target-skill:${row.id}`,
     label: row.name,
-    description: [row.kind, `${placements.length} target${placements.length === 1 ? "" : "s"}`].join(" · "),
-    detail: placements.map((placement) => placement.targetPath).filter(Boolean).join(" · "),
+    description: summary.description,
+    detail: [row.name, ...summary.details, ...placements.map(p => p.targetPath)].filter(Boolean).join("\n"),
+    accessibleLabel: [row.name, ...summary.details].join(", "),
     contextValue: isGlobalEnrollment
       ? "sponzeyGlobalEnrollment"
       : placements.length === 1
@@ -110,22 +105,6 @@ function projectPatternFromGroup(group) {
   return group.targetPath.split("/").slice(-2).join("/");
 }
 
-function clientTypeLabel(clientType) {
-  if (clientType === "codex") {
-    return "Codex";
-  }
-
-  if (clientType === "claude") {
-    return "Claude";
-  }
-
-  if (typeof clientType === "string" && clientType.trim().length > 0) {
-    return clientType.trim();
-  }
-
-  return "Custom";
-}
-
 function backupSectionItems(backups) {
   if (!Array.isArray(backups) || backups.length === 0) {
     return [];
@@ -159,14 +138,9 @@ function section(id, label, children) {
   });
 }
 
-function sectionWithIcon(id, label, children, iconId) {
-  return item({
-    id,
-    label,
-    collapsible: true,
-    children,
-    iconId,
-  });
+function diagnosticHeading(value) {
+  const words = value.replace(/[-_]+/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 function sourceFromSkill(skill) {
@@ -289,14 +263,25 @@ function diagnosticFromReadModel(diagnostic) {
   return { ...diagnostic };
 }
 
+function sourceSkillItem(skill) {
+  const description = sourceDescription(skill);
+  return item({
+    id: `source:${skill.name}`,
+    label: skill.name,
+    description,
+    detail: [[skill.name, description].filter(Boolean).join(" · "), skill.sourcePath].filter(Boolean).join("\n"),
+    contextValue: "sponzeySkillSource",
+    source: sourceFromSkill(skill),
+  });
+}
+
 function sourceDescription(skill) {
   const count = skill.appliedTargets?.length ?? 0;
-  const parts = [skill.status];
+  const parts = [];
+  if (skill.analysisStatus === "stale") parts.push("Analysis stale");
+  parts.push(skill.status === "inactive" ? "Not applied" : skill.status === "applied" ? "Applied" : skill.status);
   if (count > 0) {
     parts.push(`${count} target${count === 1 ? "" : "s"}`);
-  }
-  if (skill.analysisStatus === "stale") {
-    parts.push("analysis stale");
   }
   return parts.filter(Boolean).join(" · ");
 }
@@ -340,16 +325,19 @@ function diagnosticSectionItems({ diagnostics, sourceById }) {
     const severityEntries = entries.filter(
       (entry) => diagnosticSeverity(entry.diagnostic) === severity,
     );
-    return sectionWithIcon(
-      `diagnostics:severity:${severity}`,
-      severity,
-      categoryKeys(severityEntries).map((category) => {
+    return item({
+      id: `diagnostics:severity:${severity}`,
+      label: diagnosticHeading(severity),
+      description: itemCountDescription(severityEntries.length),
+      collapsible: true,
+      iconId: iconIdForSeverity(severity),
+      children: categoryKeys(severityEntries).map((category) => {
         const categoryEntries = severityEntries.filter(
           (entry) => diagnosticCategory(entry.diagnostic) === category,
         );
         return item({
           id: `diagnostics:severity:${severity}:category:${category}`,
-          label: category,
+          label: diagnosticHeading(category),
           description: itemCountDescription(categoryEntries.length),
           collapsible: true,
           children: categoryEntries.map((entry) =>
@@ -363,19 +351,20 @@ function diagnosticSectionItems({ diagnostics, sourceById }) {
           ),
         });
       }),
-      iconIdForSeverity(severity),
-    );
+    });
   });
 }
 
 function diagnosticItem({ diagnostic, index, severity, category, sourceById }) {
   const source = sourceById.get(diagnostic.sourceId);
+  const label = diagnostic.code === "broken-symlink" ? "Broken link" : diagnosticHeading(diagnostic.code);
+  const description = diagnosticDescription(diagnostic, source);
+  const detail = diagnosticDetail(diagnostic);
 
   return item({
     id: `diagnostic:${severity}:${category}:${diagnostic.code}:${index}`,
-    label: diagnostic.code,
-    description: diagnosticDescription(diagnostic),
-    detail: diagnosticDetail(diagnostic),
+    label, description, detail,
+    accessibleLabel: [label, description, ...detail.split("\n")].filter(Boolean).join(", "),
     iconId: iconIdForDiagnostic(diagnostic),
     contextValue: source ? "sponzeyDiagnosticWithSource" : "sponzeyDiagnostic",
     source,
@@ -393,13 +382,16 @@ function diagnosticDetail(diagnostic) {
     parts.push(`Confidence: ${diagnostic.confidence ?? "unknown"}; impact: ${diagnostic.impact ?? "unknown"}`);
   }
   const relativePath = textOrNull(diagnostic.evidence?.relativePath);
-  if (relativePath) {
+  if (relativePath && !/^(?:[a-z]:|[/\\])|(?:^|[/\\])\.\.(?:[/\\]|$)/i.test(relativePath)) {
     parts.push(`Location: ${relativePath}${Number.isInteger(diagnostic.evidence?.line) ? `:${diagnostic.evidence.line}` : ""}`);
   }
-  if (typeof diagnostic.recommendation === "string") {
+  if (diagnostic.recommendation) {
     parts.push(`Next: ${diagnostic.recommendation}`);
+  } else if (diagnostic.code === "broken-symlink") {
+    parts.push("Next: Check the link destination, then refresh skills.");
   }
-  return parts.filter(Boolean).join(" ");
+  parts.push(`${diagnosticHeading(diagnosticSeverity(diagnostic))} · ${diagnostic.code}`);
+  return parts.filter(Boolean).join("\n");
 }
 
 function severityKeys(entries) {
@@ -452,6 +444,7 @@ function item({
   diagnosticActions,
   iconId,
   clientBadges,
+  accessibleLabel,
 }) {
   const treeItem = {
     id,
@@ -461,6 +454,8 @@ function item({
     collapsible,
     children,
   };
+
+  if (accessibleLabel) treeItem.accessibleLabel = accessibleLabel;
 
   if (iconId) {
     treeItem.iconId = iconId;
@@ -517,13 +512,15 @@ function iconIdForSeverity(severity) {
   return "info";
 }
 
-function diagnosticDescription(diagnostic) {
-  const context =
-    textOrNull(diagnostic.sourceId) ??
-    textOrNull(diagnostic.targetId) ??
-    textOrNull(diagnostic.targetPath);
-
-  return [context, diagnostic.severity].filter(Boolean).join(" · ");
+function diagnosticDescription(diagnostic, source) {
+  const name = source?.name ?? diagnostic.skillName ?? diagnostic.sourceId;
+  const safeName = name && !/[/\\]/.test(name) ? name : undefined;
+  // Target IDs can contain the absolute workspace or installation path.
+  const [scope, client] = (diagnostic.targetId ?? "").split(":");
+  const target = scope === "project" ? "Project"
+    : scope === "global" && client && /^[\w-]+$/.test(client) ? clientTypeLabel(client)
+    : scope === "global" ? "Global" : undefined;
+  return [safeName, target].filter(Boolean).join(" · ");
 }
 
 function diagnosticActionsFromReadModel(diagnostic) {

@@ -259,6 +259,20 @@
         }
       ]
     },
+    "viewsWelcome": [
+      {
+        "view": "sponzeySkills.mainRepository",
+        "contents": "No sources to display. [Create a skill](command:sponzeySkills.createSkill) or [import a folder](command:sponzeySkills.importSkill).\nIf a skill is missing, check Diagnostics."
+      },
+      {
+        "view": "sponzeySkills.projectSkills",
+        "contents": "No project skills to display. In Main Repository, right-click a skill and choose Apply to Project Target.\nIf a skill is missing, check Diagnostics."
+      },
+      {
+        "view": "sponzeySkills.diagnostics",
+        "contents": "No diagnostics to display."
+      }
+    ],
     "menus": {
       "view/title": [
         {
@@ -274,32 +288,32 @@
         {
           "command": "sponzeySkills.installSkill",
           "when": "view == sponzeySkills.mainRepository",
-          "group": "navigation@2"
+          "group": "1_import@1"
         },
         {
           "command": "sponzeySkills.importSkillArchive",
           "when": "view == sponzeySkills.mainRepository",
-          "group": "navigation@3"
+          "group": "1_import@2"
         },
         {
           "command": "sponzeySkills.analyzeAllSkills",
           "when": "view == sponzeySkills.mainRepository",
-          "group": "navigation@4"
+          "group": "navigation@2"
         },
         {
           "command": "sponzeySkills.listSkillBackups",
           "when": "view == sponzeySkills.mainRepository",
-          "group": "navigation@5"
+          "group": "2_backups@1"
         },
         {
           "command": "sponzeySkills.setMainRepository",
           "when": "view == sponzeySkills.mainRepository",
-          "group": "navigation@6"
+          "group": "3_repository@1"
         },
         {
           "command": "sponzeySkills.removeMainRepository",
           "when": "view == sponzeySkills.mainRepository",
-          "group": "navigation@7"
+          "group": "3_repository@2"
         },
         {
           "command": "sponzeySkills.refreshSkills",
@@ -376,7 +390,7 @@
         {
           "command": "sponzeySkills.deleteSourceSkill",
           "when": "view == sponzeySkills.mainRepository && viewItem == sponzeySkillSource",
-          "group": "source@3"
+          "group": "z_remove@1"
         },
         {
           "command": "sponzeySkills.showSkillDetail",
@@ -406,12 +420,12 @@
         {
           "command": "sponzeySkills.removeGlobalSkillEnrollment",
           "when": "view == sponzeySkills.globalSkills && viewItem == sponzeyGlobalEnrollment",
-          "group": "navigation@1"
+          "group": "z_remove@1"
         },
         {
           "command": "sponzeySkills.removeAppliedSkill",
           "when": "view == sponzeySkills.globalSkills && viewItem == sponzeyAppliedSkill",
-          "group": "navigation@1"
+          "group": "z_remove@1"
         },
         {
           "command": "sponzeySkills.showSkillDetail",
@@ -451,7 +465,7 @@
         {
           "command": "sponzeySkills.removeAppliedSkill",
           "when": "view == sponzeySkills.projectSkills && viewItem == sponzeyAppliedSkill",
-          "group": "navigation@1"
+          "group": "z_remove@1"
         },
         {
           "command": "sponzeySkills.showSkillDetail",

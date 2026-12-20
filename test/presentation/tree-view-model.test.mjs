@@ -97,13 +97,13 @@ test("mapSkillsReadModelToTreeItems maps read model into four root sections", ()
     ".agents/skills -> /workspace/.agents/skills/external",
   );
   assert.equal(tree[3].children[0].iconId, "warning");
-  assert.equal(tree[3].children[0].label, "warning");
-  assert.equal(tree[3].children[0].children[0].label, "sync");
+  assert.equal(tree[3].children[0].label, "Warning");
+  assert.equal(tree[3].children[0].children[0].label, "Sync");
   assert.equal(tree[3].children[0].children[0].description, "1 item");
-  assert.equal(tree[3].children[0].children[0].children[0].label, "broken-symlink");
+  assert.equal(tree[3].children[0].children[0].children[0].label, "Broken link");
   assert.equal(
     tree[3].children[0].children[0].children[0].description,
-    "alpha · warning",
+    "alpha",
   );
 });
 
@@ -117,7 +117,7 @@ test("mapSkillsReadModelToTreeItems renders one flat Global enrollment row with 
 
   const aggregate = tree[1].children[0];
   assert.equal(aggregate.label, "alpha");
-  assert.equal(aggregate.description, "managed · 2 targets");
+  assert.equal(aggregate.description, "Target changed · Copy + Link · 2 targets");
   assert.equal(aggregate.iconId, undefined);
   assert.equal(aggregate.contextValue, "sponzeyGlobalEnrollment");
   assert.equal(aggregate.collapsible, false);
@@ -316,7 +316,7 @@ test("mapSkillsReadModelToTreeItems groups diagnostics and attaches source actio
     ],
   });
 
-  assert.equal(tree[0].children[0].description, "inactive · analysis stale");
+  assert.equal(tree[0].children[0].description, "Analysis stale · Not applied");
 
   const errorGroup = tree[3].children[0];
   const warningGroup = tree[3].children[1];
@@ -325,9 +325,9 @@ test("mapSkillsReadModelToTreeItems groups diagnostics and attaches source actio
   const sourceDiagnosticItem = securityGroup.children[0];
   const repositoryDiagnosticItem = repositoryGroup.children[0];
 
-  assert.equal(errorGroup.label, "error");
+  assert.equal(errorGroup.label, "Error");
   assert.equal(errorGroup.iconId, "error");
-  assert.equal(securityGroup.label, "security");
+  assert.equal(securityGroup.label, "Security");
   assert.equal(sourceDiagnosticItem.contextValue, "sponzeyDiagnosticWithSource");
   assert.deepEqual(sourceDiagnosticItem.source, {
     id: "alpha",
@@ -345,8 +345,8 @@ test("mapSkillsReadModelToTreeItems groups diagnostics and attaches source actio
     recommendation: "Do not apply this skill.",
     sourceId: "alpha",
   });
-  assert.equal(warningGroup.label, "warning");
-  assert.equal(repositoryGroup.label, "repository");
+  assert.equal(warningGroup.label, "Warning");
+  assert.equal(repositoryGroup.label, "Repository");
   assert.equal(repositoryDiagnosticItem.contextValue, "sponzeyDiagnostic");
   assert.equal(repositoryDiagnosticItem.source, undefined);
 });
@@ -495,7 +495,7 @@ test("mapSkillsReadModelToTreeItems keeps an unsupported aggregate readable for 
   });
 
   assert.equal(tree[1].children[0].iconId, undefined);
-  assert.equal(tree[1].children[0].description, "external · 1 target");
+  assert.equal(tree[1].children[0].description, "External · unknown-ai");
 });
 
 test("partial target failure keeps readable skill and shows beginner action in diagnostics", () => {
@@ -607,7 +607,7 @@ test("package contributes expected tree item context menus", async () => {
     menuCommands.some(
       (item) =>
         item.command === "sponzeySkills.deleteSourceSkill" &&
-        item.group === "source@3",
+        item.group === "z_remove@1",
     ),
     true,
   );
@@ -662,6 +662,13 @@ test("package contributes repository management view title buttons", async () =>
     when: item.when,
     group: item.group,
   }));
+  const main = titleMenus.filter(item => item.when === "view == sponzeySkills.mainRepository");
+  const names = entries => entries.sort((a, b) => a.group.localeCompare(b.group))
+    .map(item => item.command.replace("sponzeySkills.", ""));
+  assert.deepEqual(names(main.filter(item => item.group.startsWith("navigation@"))),
+    ["refreshSkills", "importSkill", "analyzeAllSkills"]);
+  assert.deepEqual(names(main.filter(item => !item.group.startsWith("navigation@"))),
+    ["installSkill", "importSkillArchive", "listSkillBackups", "setMainRepository", "removeMainRepository"]);
   const contextMenus = packageJson.contributes.menus["view/item/context"].map(
     (item) => ({
       command: item.command,
@@ -669,6 +676,8 @@ test("package contributes repository management view title buttons", async () =>
       group: item.group,
     }),
   );
+  assert.ok(contextMenus.some(item => item.command === "sponzeySkills.removeAppliedSkill" &&
+    item.when.includes("projectSkills") && item.group === "z_remove@1"));
   const commandById = new Map(
     packageJson.contributes.commands.map((command) => [
       command.command,
@@ -690,7 +699,7 @@ test("package contributes repository management view title buttons", async () =>
       (item) =>
         item.command === "sponzeySkills.importSkillArchive" &&
         item.when === "view == sponzeySkills.mainRepository" &&
-        item.group === "navigation@3",
+        item.group === "1_import@2",
     ),
     true,
   );
@@ -798,3 +807,62 @@ function viewDescriptor(view) {
 
   return descriptor;
 }
+
+test("aggregate shows changed side independently of order and differentiates workspaces", () => {
+  const row = mixedInstallations();
+  const [link, copy] = row.placements;
+  link.workspacePath = "/projects/mobile";
+  copy.workspacePath = "/projects/web";
+  for (const [status, expected] of [
+    ["Target Changed", "Target changed"], ["Both Changed", "Both changed"],
+    ["Source Changed", "Source changed"], [undefined, "Sync unknown"],
+  ]) {
+    copy.appliedSkill.syncStatus = status;
+    for (const placements of [[link, copy], [copy, link]]) {
+      const item = mapSkillsReadModelToTreeItems({ projectSkills: [{ ...row, placements }] })[2].children[0];
+      assert.equal(item.description, expected + " · Copy + Link · 2 targets");
+      assert.match(item.detail, /mobile.*Claude · Link · In sync/);
+      assert.ok(item.detail.includes("web · Codex · Copy · " + expected));
+      assert.deepEqual(item.children, []);
+    }
+  }
+  link.appliedSkill.kind = "managed-copy";
+  link.appliedSkill.syncStatus = "Source Changed";
+  copy.appliedSkill.syncStatus = "Target Changed";
+  const item = mapSkillsReadModelToTreeItems({ projectSkills: [row] })[2].children[0];
+  assert.match(item.description, /Source changed.*Target changed/);
+});
+
+test("empty native views offer existing actions without assuming a successful scan", async () => {
+  const { contributes } = JSON.parse(await readFile("package.json", "utf8"));
+  const welcome = view => contributes.viewsWelcome?.find(w => w.view === "sponzeySkills." + view)?.contents ?? "";
+  assert.match(welcome("mainRepository"), /command:sponzeySkills.createSkill/);
+  assert.match(welcome("mainRepository"), /command:sponzeySkills.importSkill/);
+  assert.match(welcome("projectSkills"), /Main Repository.*Apply to Project Target/);
+  assert.match(welcome("diagnostics"), /No diagnostics to display/);
+  assert.match(welcome("projectSkills"), /Diagnostics/);
+  assert.equal(welcome("globalSkills"), "");
+});
+
+test("diagnostic context is useful without exposing private targets, evidence or raw matches", () => {
+  const diagnostic = {
+    severity: "warning", category: "sync", code: "broken-symlink", skillName: "legacy",
+    targetId: "project:/private/data:.local/skills", targetPath: "/private/data",
+    message: "Link is broken.", rawMatch: "NEVER_SHOW", evidence: { relativePath: "/private/data/file" },
+  };
+  const leaf = d => mapSkillsReadModelToTreeItems({ diagnostics: [d] })[3].children[0].children[0].children[0];
+  const broken = leaf(diagnostic);
+  assert.equal(broken.description, "legacy · Project");
+  assert.match(broken.detail, /Next: .*link/i);
+  assert.match(broken.detail, /broken-symlink/);
+  const issue = leaf({ ...diagnostic, code: "security-finding", skillName: undefined,
+    findingKind: "potential", confidence: "medium", impact: "high",
+    evidence: { relativePath: "scripts/check.js", line: 5 }, recommendation: "Review the command." });
+  assert.match(issue.detail, /potential finding/);
+  assert.match(issue.detail, /medium.*high/);
+  assert.match(issue.detail, /scripts\/check.js:5/);
+  assert.match(issue.detail, /Next: Review the command/);
+  for (const { label, description, detail, accessibleLabel } of [broken, issue]) {
+    assert.doesNotMatch([label, description, detail, accessibleLabel].join(" "), /private|NEVER_SHOW/);
+  }
+});

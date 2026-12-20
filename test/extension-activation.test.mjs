@@ -1081,7 +1081,7 @@ test("analyze command updates registered diagnostics tree provider cache", async
       item.description,
       item.detail,
     ]),
-    [["warning", undefined, undefined]],
+    [["Warning", "1 item", undefined]],
   );
   assert.deepEqual(
     updatedCategories.map((item) => [
@@ -1089,7 +1089,7 @@ test("analyze command updates registered diagnostics tree provider cache", async
       item.description,
       item.detail,
     ]),
-    [["uncategorized", "1 item", undefined]],
+    [["Uncategorized", "1 item", undefined]],
   );
   assert.deepEqual(
     updatedDiagnosticItems.map((item) => [
@@ -1099,9 +1099,9 @@ test("analyze command updates registered diagnostics tree provider cache", async
     ]),
     [
       [
-        "external-dependencies-detected",
-        "alpha · warning",
-        "Skill declares external dependencies.",
+        "External dependencies detected",
+        "alpha",
+        "Skill declares external dependencies.\nWarning · external-dependencies-detected",
       ],
     ],
   );
@@ -1934,7 +1934,7 @@ test("diagnostic analyze-again action refreshes diagnostics tree", async () => {
   );
   assert.deepEqual(
     updatedDiagnostics.map((item) => item.label),
-    ["warning"],
+    ["Warning"],
   );
   assert.equal(
     productEvents.some(
@@ -2076,11 +2076,11 @@ test("analyze command dedupes persisted refresh diagnostics and manual refresh p
   assert.equal(refreshResult.ok, true);
   assert.deepEqual(
     afterAnalyzeItems.map((item) => [item.label, item.description]),
-    [["external-dependencies-detected", "alpha · warning"]],
+    [["External dependencies detected", "alpha"]],
   );
   assert.deepEqual(
     afterRefreshItems.map((item) => [item.label, item.description]),
-    [["external-dependencies-detected", "alpha · warning"]],
+    [["External dependencies detected", "alpha"]],
   );
 });
 

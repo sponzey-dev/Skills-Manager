@@ -77,6 +77,10 @@ export function createSkillsTreeDataProvider({
           : COLLAPSIBLE_STATE.none,
       };
 
+      if (element.accessibleLabel) {
+        treeItem.accessibilityInformation = { label: element.accessibleLabel };
+      }
+
       if (element.contextValue) {
         treeItem.contextValue = element.contextValue;
       }
