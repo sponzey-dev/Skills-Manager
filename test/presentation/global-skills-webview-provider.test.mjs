@@ -1,3 +1,4 @@
+import { mixedInstallations } from "./skill-row-fixture.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 
@@ -25,13 +26,7 @@ test("globalSkillsHtml renders AI images on the right without an organization le
   const html = globalSkillsHtml({
     readModel: {
       mainRepositorySkills: [{ id: "alpha", name: "alpha", sourcePath: "/repo/skills/alpha" }],
-      globalSkills: [{
-        name: "alpha",
-        kind: "managed",
-        sourceId: "alpha",
-        clientBadges: ["claude", "codex"],
-        placements: [{}, {}],
-      }],
+      globalSkills: [mixedInstallations()],
     },
     iconUri: (clientType) => `vscode-webview-resource://${clientType}.svg`,
   });

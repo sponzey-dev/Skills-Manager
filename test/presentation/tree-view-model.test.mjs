@@ -1,3 +1,4 @@
+import { mixedInstallations } from "./skill-row-fixture.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -109,18 +110,7 @@ test("mapSkillsReadModelToTreeItems maps read model into four root sections", ()
 test("mapSkillsReadModelToTreeItems renders one flat Global enrollment row with its source payload", () => {
   const tree = mapSkillsReadModelToTreeItems({
     mainRepositorySkills: [{ id: "alpha", name: "alpha", sourcePath: "/repo/alpha" }],
-    globalSkills: [{
-      id: "managed:alpha",
-      name: "alpha",
-      kind: "managed",
-      status: "managed",
-      sourceId: "alpha",
-      clientBadges: ["claude", "codex"],
-      placements: [
-        { targetId: "global:claude", clientType: "claude", scope: "global", targetPath: "/claude", appliedSkill: { name: "alpha", kind: "managed-copy", status: "managed", targetPath: "/claude/alpha", sourceId: "alpha" } },
-        { targetId: "global:codex", clientType: "codex", scope: "global", targetPath: "/codex", appliedSkill: { name: "alpha", kind: "managed-symlink", status: "managed", targetPath: "/codex/alpha", sourceId: "alpha" } },
-      ],
-    }],
+    globalSkills: [mixedInstallations()],
     projectSkills: [],
     diagnostics: [],
   });
